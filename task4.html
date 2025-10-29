@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flavorscape</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: #fff8f0; color: #333; }
+
+    /* Background Image */
+    body::before {
+        content: "";
+        background: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1500&q=80') center/cover no-repeat;
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        opacity: 0.15;
+        z-index: -1;
+    }
+
+    /* Navbar */
+    nav {
+        background: #ff6f3c; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
+        position: sticky; top: 0; z-index: 1000;
+    }
+    nav a { color: white; text-decoration: none; margin: 0 10px; font-weight: bold; }
+    nav a:hover { text-decoration: underline; }
+
+    /* Hero */
+    .hero {
+        background: url('https://images.unsplash.com/photo-1512058564366-c9e3ecad3c2d?auto=format&fit=crop&w=1500&q=80') center/cover;
+        height: 50vh; display: flex; align-items: center; justify-content: center;
+        text-align: center; color: white; padding: 20px;
+    }
+    .hero p {
+        background: rgba(0,0,0,0.5); padding: 15px; border-radius: 10px; font-size: 1.8rem;
+    }
+
+    /* Layout */
+    .container { padding: 30px; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    section {
+        background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        opacity: 0; transform: translateY(30px); transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    section.show { opacity: 1; transform: translateY(0); }
+
+    h2 { margin-bottom: 15px; color: #ff6f3c; }
+
+    /* Recipe Search */
+    #recipeSearch { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; margin-bottom: 10px; }
+    .recipe { padding: 10px; background: #ffe8d6; margin: 5px 0; border-radius: 5px; cursor: pointer; }
+    .recipe:hover { background: #fcd5b5; }
+
+    /* Meal Planner */
+    .meal-item {
+        padding: 8px; background: #d8f3dc; margin: 5px 0; border-radius: 5px; cursor: grab;
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    .removeBtn {
+        background: #e63946; border: none; color: white; padding: 3px 7px; border-radius: 5px; cursor: pointer;
+    }
+
+    /* Contact Form */
+    form { display: flex; flex-direction: column; }
+    input, textarea {
+        margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 5px;
+    }
+    button {
+        background: #ff6f3c; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;
+    }
+    button:hover { background: #d94e1f; }
+
+    /* Footer */
+    footer { background: #ff6f3c; color: white; text-align: center; padding: 15px; }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+    <div class="logo">🍽 Flavorscape</div>
+    <div>
+        <a href="#recipes">Recipes</a>
+        <a href="#planner">Meal Planner</a>
+        <a href="#contact">Contact</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+    <p>"Cook. Create. Savor Every Flavor."</p>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+    <!-- Recipe Search -->
+    <section id="recipes">
+        <h2>Find Recipes</h2>
+        <input type="text" id="recipeSearch" placeholder="Search for a recipe...">
+        <div id="recipeList"></div>
+        <div id="recipeDetails" style="margin-top:10px; font-size:0.9rem;"></div>
+    </section>
+
+    <!-- Meal Planner -->
+    <section id="planner">
+        <h2>Weekly Meal Planner</h2>
+        <div id="mealPlan" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+        <h2>Contact Us</h2>
+        <form id="contactForm">
+            <input type="text" id="name" placeholder="Your Name" required>
+            <input type="email" id="email" placeholder="Your Email" required>
+            <textarea id="message" placeholder="Your Message" rows="4" required></textarea>
+            <button type="submit">Send</button>
+        </form>
+        <p id="formMsg" style="color:green;font-weight:bold;"></p>
+    </section>
+</div>
+
+<!-- Footer -->
+<footer>
+    <p>Made with ❤️ by Flavorscape</p>
+</footer>
+
+<script>
+    // Recipe Data
+    const recipes = [
+        { name: "Spaghetti Carbonara", ingredients: ["Spaghetti", "Eggs", "Parmesan", "Pancetta"], steps: "Boil pasta, cook pancetta, mix with eggs & cheese." },
+        { name: "Avocado Toast", ingredients: ["Bread", "Avocado", "Lemon", "Salt"], steps: "Toast bread, mash avocado, season & serve." },
+        { name: "Chicken Curry", ingredients: ["Chicken", "Onion", "Tomato", "Spices"], steps: "Cook onion & spices, add chicken & tomato, simmer." },
+        { name: "Pancakes", ingredients: ["Flour", "Eggs", "Milk", "Sugar"], steps: "Mix ingredients, cook on skillet, serve warm." }
+    ];
+
+    const recipeList = document.getElementById("recipeList");
+    const recipeDetails = document.getElementById("recipeDetails");
+    const searchInput = document.getElementById("recipeSearch");
+
+    function displayRecipes(filter = "") {
+        recipeList.innerHTML = "";
+        recipes.filter(r => r.name.toLowerCase().includes(filter.toLowerCase()))
+               .forEach(r => {
+                   const div = document.createElement("div");
+                   div.classList.add("recipe");
+                   div.textContent = r.name;
+                   div.onclick = () => {
+                       recipeDetails.innerHTML = `<b>Ingredients:</b> ${r.ingredients.join(", ")}<br><b>Steps:</b> ${r.steps}`;
+                       addMeal(r.name);
+                   };
+                   recipeList.appendChild(div);
+               });
+    }
+    searchInput.addEventListener("input", e => displayRecipes(e.target.value));
+    displayRecipes();
+
+    // Meal Planner with Remove Button
+    function addMeal(name) {
+        const meal = document.createElement("div");
+        meal.classList.add("meal-item");
+        meal.draggable = true;
+        meal.ondragstart = drag;
+
+        const mealName = document.createElement("span");
+        mealName.textContent = name;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.classList.add("removeBtn");
+        removeBtn.textContent = "X";
+        removeBtn.onclick = () => meal.remove();
+
+        meal.appendChild(mealName);
+        meal.appendChild(removeBtn);
+
+        document.getElementById("mealPlan").appendChild(meal);
+    }
+
+    function allowDrop(ev) { ev.preventDefault(); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.querySelector("span").textContent); }
+    function drop(ev) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text");
+        addMeal(data);
+    }
+
+    // Contact Form Validation
+    document.getElementById("contactForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const message = document.getElementById("message").value.trim();
+        const emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+
+        if (!name || !email || !message) {
+            document.getElementById("formMsg").style.color = "red";
+            document.getElementById("formMsg").textContent = "Please fill all fields.";
+            return;
+        }
+        if (!email.match(emailPattern)) {
+            document.getElementById("formMsg").style.color = "red";
+            document.getElementById("formMsg").textContent = "Invalid email.";
+            return;
+        }
+        document.getElementById("formMsg").style.color = "green";
+        document.getElementById("formMsg").textContent = "Message sent successfully!";
+        e.target.reset();
+    });
+
+    // Scroll Animation
+    const sections = document.querySelectorAll("section");
+    window.addEventListener("scroll", () => {
+        sections.forEach(sec => {
+            const top = sec.getBoundingClientRect().top;
+            if (top < window.innerHeight - 100) sec.classList.add("show");
+        });
+    });
+</script>
+</body>
+</html>
